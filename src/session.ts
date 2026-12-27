@@ -3,15 +3,15 @@ import {
   validCode,
   type Role,
   type View,
-  type Phase,
-  type Option,
+  type Course,
+  type Action,
 } from "./types";
 
 const params = new URLSearchParams(location.search);
 export const code = params.get("room") || "";
 export const role = params.get("role") || "pair";
 const key = (c: string, r: string) => "verge:" + c + ":" + r;
-function tokenFor(c: string, r: string) {
+export function tokenFor(c: string, r: string) {
   if (r === "screen") return "screen";
   const k = key(c, r);
   const record = JSON.parse(localStorage.getItem(k) || "null");
@@ -19,13 +19,20 @@ function tokenFor(c: string, r: string) {
   localStorage.removeItem(k);
   return "";
 }
-export async function start(r: Role, c = "") {
+export async function start(
+  r: Role,
+  c = "",
+  course: Course = "short",
+  secret = "",
+  pin = "",
+) {
   if (r === "pair" && !validCode(c))
     throw Error("英数字6文字のルームコードを入力してください。");
-  if (r !== "pair" || !tokenFor(c, r)) {
+  if (pin || r !== "pair" || !tokenFor(c, r)) {
     const path = r === "pair" ? c + "/join" : r === "solo" ? "solo" : "new";
     const res = await fetch("/api/" + path, {
       method: "POST",
+      headers: { "x-course": course, "x-gm-key": secret, "x-pin": pin },
       signal: AbortSignal.timeout(12000),
     });
     const obj = (await res.json()) as {
@@ -116,13 +123,16 @@ export function useRoom() {
       ws.current?.close();
     };
   }, []);
-  function send(
-    message:
-      { type: "vote"; value: Option } | { type: "advance"; phase: Phase },
-  ) {
-    if (!online || pending || ws.current?.readyState !== 1) return;
+  function send(action: Action) {
+    if (!view || !online || pending || ws.current?.readyState !== 1) return;
     wait(true);
-    ws.current.send(JSON.stringify(message));
+    ws.current.send(
+      JSON.stringify({
+        action,
+        revision: view.revision,
+        op: crypto.randomUUID(),
+      }),
+    );
     timeout.current = window.setTimeout(() => ws.current?.close(), 7000);
   }
   return { view, send, online, pending, error };

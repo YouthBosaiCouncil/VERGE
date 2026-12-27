@@ -1,0 +1,246 @@
+{
+  "edition": "2026.12-r1",
+  "checked": "2026-12-27",
+  "status": "review",
+  "rights": "原作の題材をもとに再構成。原本の画像・動画・音声は含まない。",
+  "items": [
+    {
+      "id": "stock",
+      "scene": "日常の備え",
+      "title": "9月17日。海の見える町で暮らすあなたは、朝食の支度中に棚の奥の缶詰に気づきました。",
+      "question": "食べ物の備蓄を、無理なく続けるには？",
+      "options": {
+        "A": "古いものから食べ、食べた分を買い足す",
+        "B": "買った食品を開けずに何年も保管する"
+      },
+      "kind": "quiz",
+      "answer": "A",
+      "explanation": "普段の食品を少し多めに持ち、期限の近いものから使って補充する方法を「ローリングストック」と呼びます。",
+      "note": "家にある食品を一つ思い浮かべてもらいます。",
+      "source": "https://www.maff.go.jp/j/zyukyu/foodstock/guidebook/pdf/stockguide-3.pdf#page=1",
+      "publisher": "農林水産省",
+      "short": false
+    },
+    {
+      "id": "prepare",
+      "scene": "日常の備え",
+      "title": "今日は町の防災訓練の日。戻ったら家族で一つ、対策を始めることにしました。",
+      "question": "最初に取りかかりたいのは？",
+      "options": {
+        "A": "非常用持ち出し袋を用意する",
+        "B": "家具の固定を進める"
+      },
+      "kind": "dialogue",
+      "followup": "寝室や玄関を思い浮かべると、優先順位は変わる？",
+      "explanation": "持ち出し袋は避難先の生活に、家具の固定はけがや出口のふさがりを防ぐことに役立ちます。どちらも大切です。",
+      "note": "選ばなかった対策をいつ行うか聞いてみましょう。",
+      "source": "https://www.gov-online.go.jp/tokusyu/bousai/preparation.html",
+      "publisher": "政府広報オンライン",
+      "short": true
+    },
+    {
+      "id": "shake",
+      "scene": "地震発生",
+      "title": "昼過ぎ、自宅で突然大きな揺れが始まりました。すぐそばに丈夫な机があります。",
+      "question": "最初にとる行動は？",
+      "options": {
+        "A": "急いで玄関の外に飛び出す",
+        "B": "丈夫な机の下で頭を守る"
+      },
+      "kind": "quiz",
+      "answer": "B",
+      "explanation": "揺れている間は身の安全を優先します。丈夫な机などの下に入り、落下物から頭を守りましょう。",
+      "note": "机のない場所にいる場合にも、落下物や転倒物に注目してもらいます。",
+      "source": "https://www.fdma.go.jp/publication/database/jishin2jishin/post17.html",
+      "publisher": "消防庁",
+      "short": true
+    },
+    {
+      "id": "wall",
+      "scene": "余震",
+      "title": "揺れが収まり、周囲の安全を確認して広場に出ました。道の脇に長いブロック塀があります。",
+      "question": "余震に備えて、塀のそばではどうする？",
+      "options": {
+        "A": "塀から離れ、頭上の落下物にも注意する",
+        "B": "塀に寄りかかって待つ"
+      },
+      "kind": "quiz",
+      "answer": "A",
+      "explanation": "ブロック塀は強い揺れで倒れるおそれがあります。周囲を見て、塀や看板、窓ガラスなどの危険を避けましょう。",
+      "note": "通学路や通勤路で危険になりそうな場所を考えてもらいます。",
+      "source": "https://www.fdma.go.jp/relocation/bousai_manual/occ/occurrence210.html",
+      "publisher": "消防庁",
+      "short": false
+    },
+    {
+      "id": "family",
+      "scene": "津波警報",
+      "title": "津波警報が出ました。あなたは高台へ避難中です。海の近くで暮らす祖母のことが気がかりです。",
+      "question": "安全な高台に着いたら、まずどうする？",
+      "options": {
+        "A": "祖母に短いメッセージを送る",
+        "B": "家族に安否情報がないか聞く"
+      },
+      "kind": "dialogue",
+      "followup": "連絡がつかないとき、どんな約束を事前にしておきたい？",
+      "explanation": "津波の危険がある間は海側へ戻らず、安全な場所で避難を続けます。家族で連絡手段や避難先を決めておきましょう。",
+      "note": "引き返す行動は促しません。不安を感じる人はパスできます。",
+      "source": "https://www.jma.go.jp/jma/kishou/know/faq/faq26.html",
+      "publisher": "気象庁",
+      "short": false
+    },
+    {
+      "id": "child",
+      "scene": "高台へ",
+      "title": "避難の途中で、不安そうな子どもに会いました。周りの人と一緒に高台へ向かいながら声をかけます。",
+      "question": "子どもを安心させるために、どちらから始める？",
+      "options": {
+        "A": "一緒に向かう場所を説明する",
+        "B": "近くの大人にも協力をお願いする"
+      },
+      "kind": "dialogue",
+      "followup": "子どもが返事をしなかったら、どんな伝え方ができる？",
+      "explanation": "避難を止めず、自分と周囲の安全を優先します。家族を探すために危険な場所へ戻らず、安全を確保してから支援を求めましょう。",
+      "note": "声のかけ方を考える問いです。実体験を尋ねる必要はありません。",
+      "source": "https://www.jma.go.jp/jma/kishou/know/faq/faq26.html",
+      "publisher": "気象庁",
+      "short": false
+    },
+    {
+      "id": "wave",
+      "scene": "高台で待つ",
+      "title": "高台に着きました。最初の波が引いたように見えますが、津波警報は続いています。",
+      "question": "今、海の近くの家へ戻ってもいい？",
+      "options": {
+        "A": "最初の波が引いたら戻ってよい",
+        "B": "警報が続く間は安全な高台にとどまる"
+      },
+      "kind": "quiz",
+      "answer": "B",
+      "explanation": "津波は繰り返し襲い、後から来る波が高くなることもあります。警報や注意報が解除されるまで避難を続けてください。",
+      "note": "海の様子を見に行かないことを共有します。",
+      "source": "https://www.jma.go.jp/jma/kishou/know/faq/faq26.html",
+      "publisher": "気象庁",
+      "short": true
+    },
+    {
+      "id": "wifi",
+      "scene": "情報収集",
+      "title": "高台で家族の安否を確かめたいのに、携帯回線が混み合っています。",
+      "question": "災害時などに開放される公衆無線LANの統一SSIDは？",
+      "options": {
+        "A": "00000JAPAN",
+        "B": "EXOTIC_JAPAN"
+      },
+      "kind": "quiz",
+      "answer": "A",
+      "explanation": "先頭はゼロが5つです。開放状況は地域によって異なります。無線区間は暗号化されないため、緊急時の安否確認や情報収集など必要な利用に絞りましょう。",
+      "note": "実際のネットワークへの接続を求めずに進めます。",
+      "source": "https://www.wlan-business.org/00000japan/for_users",
+      "publisher": "無線LANビジネス推進連絡会",
+      "short": false
+    },
+    {
+      "id": "commute",
+      "scene": "帰れない人々",
+      "title": "遠くへ出かけた家族から、電車が止まって帰れないと連絡がありました。",
+      "question": "東日本大震災の当日、首都圏で帰宅困難になった人は推計で何人？",
+      "options": {
+        "A": "約300万人",
+        "B": "約515万人"
+      },
+      "kind": "quiz",
+      "answer": "B",
+      "explanation": "2011年3月11日中に帰宅できなかった人は、首都圏で約515万人と推計されました。外出中の被災も想定し、家族で連絡手段を決めておきましょう。",
+      "note": "東京都だけの人数と首都圏全体の人数を区別します。",
+      "source": "https://www.bousai.go.jp/kaigirep/hakusho/r04/honbun/0b_3s_03_00.html",
+      "publisher": "防災白書",
+      "short": false
+    },
+    {
+      "id": "fire",
+      "scene": "電気の復旧",
+      "title": "停電していた街に、少しずつ明かりが戻り始めました。",
+      "question": "電気が復旧したときに、火災が起きることはある？",
+      "options": {
+        "A": "ある",
+        "B": "ない"
+      },
+      "kind": "quiz",
+      "answer": "A",
+      "explanation": "これを「通電火災」といいます。家具の下で傷ついた配線に再び電気が流れたり、倒れたヒーターに電源が入ったりすると、火災につながることがあります。",
+      "note": "電気が戻った後にも危険があり得る点を伝えます。",
+      "source": "https://www.fdma.go.jp/publication/hakusho/r2/chapter1/section1/para3/56542.html",
+      "publisher": "消防庁",
+      "short": true
+    },
+    {
+      "id": "place",
+      "scene": "避難先を探す",
+      "title": "津波警報・注意報が解除されました。家には被害があり、今夜は別の場所で過ごします。",
+      "question": "安全な親戚や知人の家も、避難先の候補にできる？",
+      "options": {
+        "A": "指定避難所にしか行けない",
+        "B": "安全と受け入れを確認できれば候補にできる"
+      },
+      "kind": "quiz",
+      "answer": "B",
+      "explanation": "避難とは危険を避けることです。災害の種類や周囲の状況を踏まえ、安全な親戚宅などへの避難も事前に相談しておきましょう。",
+      "note": "移動経路の安全も考慮するように伝えます。",
+      "source": "https://www.bousai.go.jp/oukyu/hinanjouhou/r3_hinanjouhou_guideline/pdf/flow.pdf#page=2",
+      "publisher": "防災情報のページ",
+      "short": false
+    },
+    {
+      "id": "dog",
+      "scene": "愛犬との避難",
+      "title": "愛犬のももと一緒に避難します。どちらの道も安全ですが、小学校で犬を受け入れてくれるかは分かりません。",
+      "question": "ももと、どこへ避難する？",
+      "options": {
+        "A": "近くの小学校の避難所",
+        "B": "少し遠い、犬を迎えられる親戚の家"
+      },
+      "kind": "dialogue",
+      "followup": "もし、近くの避難所でももを受け入れてもらえなかったら？",
+      "explanation": "ペットと一緒に避難しても、同じ部屋で過ごせるとは限りません。受け入れ条件やほかの避難先を、家族で事前に確かめておきましょう。",
+      "note": "近さ、受け入れの確実さ、周囲への配慮について尋ねます。",
+      "source": "https://www.env.go.jp/nature/dobutsu/aigo/1_law/disaster.html",
+      "publisher": "環境省",
+      "short": true
+    },
+    {
+      "id": "shelter",
+      "scene": "避難所に到着",
+      "title": "学校に着くと、よく似た二つの標識が並んでいました。",
+      "question": "被災した人が一定期間滞在する施設を表すのは？",
+      "options": {
+        "A": "指定避難所",
+        "B": "指定緊急避難場所"
+      },
+      "kind": "quiz",
+      "answer": "A",
+      "explanation": "指定避難所は一定期間過ごす施設です。指定緊急避難場所は災害の危険から命を守るために逃げる場所で、災害の種類ごとに指定されます。両方を兼ねる場合もあります。",
+      "note": "地元の標識やハザードマップで確認するよう勧めます。",
+      "source": "https://www.bousai.go.jp/taisaku/hinanbasyo.html",
+      "publisher": "防災情報のページ",
+      "short": false
+    },
+    {
+      "id": "meal",
+      "scene": "避難所での夜",
+      "title": "夕食の時間です。あなたには持参した食料がありますが、周囲には配給を待っている人もいます。",
+      "question": "食事をとる前に、どうしたい？",
+      "options": {
+        "A": "周りに配慮して食べる場所を探す",
+        "B": "まず係の人に配給状況を聞く"
+      },
+      "kind": "dialogue",
+      "followup": "体調や食物アレルギーの事情があったら、考えは変わる？",
+      "explanation": "持っている食料や食べられるものは人それぞれです。自分に必要なものを考え、周囲に伝える方法も話し合ってみましょう。",
+      "note": "我慢や分配を強制せず、それぞれの事情を尊重します。",
+      "source": "https://www.maff.go.jp/j/zyukyu/foodstock/guidebook/pdf/stockguide-3.pdf#page=1",
+      "publisher": "農林水産省",
+      "short": false
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
-import { alphabet, validCode } from "../src/types";
+import { lesson } from "./content";
+import { type Course, alphabet, validCode } from "../src/types";
 import {
   act,
   command,
@@ -8,11 +9,13 @@ import {
   join,
   project,
   type Game,
-  type Identity,
 } from "./game";
 interface Env {
   ROOMS: DurableObjectNamespace<Room>;
   CREATES: RateLimit;
+  GM_KEY?: string;
+  SURVEY_URL?: string;
+  MODE?: string;
 }
 const json = (data: unknown, status = 200) =>
   Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
@@ -37,10 +40,17 @@ export default {
       });
       if (!rate.success)
         return json({ error: "少し待ってからもう一度お試しください。" }, 429);
+      const course = request.headers.get("x-course");
+      if (course !== "short" && course !== "standard") return missing();
+      if (!env.GM_KEY || request.headers.get("x-gm-key") !== env.GM_KEY)
+        return json({ error: "運営キーを確認してください。" }, 403);
+      if (lesson.status !== "approved" && env.MODE !== "review")
+        return json({ error: "教材は監修中です。" }, 503);
       for (let i = 0; i < 3; i++) {
         const code = generate();
         const result = await env.ROOMS.getByName(code).init(
           pathname === "/api/solo",
+          course,
         );
         if (result) return json({ code, token: result });
       }
@@ -50,9 +60,18 @@ export default {
     if (api !== "api" || !code || !validCode(code)) return missing();
     const stub = env.ROOMS.getByName(code);
     if (operation === "join" && request.method === "POST") {
-      const result = await stub.enter();
+      const limit = await env.CREATES.limit({
+        key: "join:" + code + ":" + request.headers.get("CF-Connecting-IP"),
+      });
+      if (!limit.success)
+        return json({ error: "しばらく待ってお試しください。" }, 429);
+      const result = await stub.enter(request.headers.get("x-pin") || "");
       if (!result) return missing();
       return json(result, "error" in result ? 409 : 200);
+    }
+    if (operation === "kit" && request.method === "POST") {
+      const kit = await stub.kit(request.headers.get("x-host") || "");
+      return kit ? json(kit) : missing();
     }
     if (
       operation === "live" &&
@@ -74,19 +93,31 @@ export class Room extends DurableObject<Env> {
     const g = this.ctx.storage.kv.get<Game>("game");
     return g && g.expires > Date.now() ? g : null;
   }
-  async init(solo: boolean) {
+  async kit(token: string) {
+    const g = this.read();
+    if (!g || g.solo || token !== g.host) return null;
+    return {
+      deck: g.deck,
+      index: g.index,
+      edition: g.edition,
+      roster: project(g, { role: "gm", pair: null }).roster?.map(
+        ({ num, lp }) => ({ num, lp }),
+      ),
+    };
+  }
+  async init(solo: boolean, course: Course) {
     if (this.ctx.storage.kv.get("game")) return null;
-    const g = create(solo, crypto.randomUUID());
+    const g = create(solo, crypto.randomUUID(), course);
     this.ctx.storage.kv.put("game", g);
     await this.ctx.storage.setAlarm(g.expires);
     return g.host;
   }
-  async enter() {
+  async enter(pin: string) {
     const g = this.read();
     if (!g || g.solo) return null;
     const token = crypto.randomUUID();
     try {
-      join(g, token);
+      join(g, token, pin);
     } catch (e) {
       return { error: (e as Error).message };
     }
@@ -101,31 +132,55 @@ export class Room extends DurableObject<Env> {
       server.close(1013, "retry later");
     return new Response(null, { status: 101, webSocket: client });
   }
-  private update(g: Game, source?: WebSocket) {
-    this.ctx.storage.kv.put("game", g);
-    for (const socket of this.ctx.getWebSockets()) {
-      const who = socket.deserializeAttachment() as Identity | null;
-      if (!who) continue;
+  private broadcast(g: Game, source?: WebSocket, error?: string) {
+    const sockets = this.ctx.getWebSockets();
+    const members = sockets.map((s) =>
+      identify(g, s.deserializeAttachment() || ""),
+    );
+    const connected = new Set(
+      members.flatMap((w) => (w?.pair ? [w.pair] : [])),
+    );
+    for (const [i, socket] of sockets.entries()) {
+      const who = members[i];
+      if (!who) {
+        if (socket.deserializeAttachment()) socket.close(4003, "replaced");
+        continue;
+      }
+      const view = project(g, who, connected);
+      if (g.phase === "end" && this.env.SURVEY_URL?.startsWith("https://"))
+        view.survey = this.env.SURVEY_URL;
       try {
         socket.send(
-          JSON.stringify({ view: project(g, who), ack: source === socket }),
+          JSON.stringify({
+            view,
+            ack: source === socket,
+            error: source === socket ? error : undefined,
+          }),
         );
       } catch {
         socket.close(1011, "retry");
       }
     }
   }
+  private update(g: Game, source?: WebSocket) {
+    this.ctx.storage.kv.put("game", g);
+    this.broadcast(g, source);
+  }
+  async webSocketClose() {
+    const g = this.read();
+    if (g) this.broadcast(g);
+  }
   async webSocketMessage(socket: WebSocket, data: string | ArrayBuffer) {
     const g = this.read();
     if (!g) return socket.close(4004, "expired");
-    if (typeof data !== "string" || data.length > 256)
+    if (typeof data !== "string" || data.length > 400)
       return socket.close(4000, "invalid");
-    const who = socket.deserializeAttachment() as Identity | null;
-    if (!who) {
-      const identity = identify(g, data);
-      if (!identity) return socket.close(4003, "unknown");
-      socket.serializeAttachment(identity);
-      socket.send(JSON.stringify({ view: project(g, identity) }));
+    const token = socket.deserializeAttachment();
+    const who = identify(g, token || data);
+    if (!who) return socket.close(4003, "unknown");
+    if (!token) {
+      socket.serializeAttachment(data);
+      this.broadcast(g);
       return;
     }
     let msg;
@@ -134,19 +189,15 @@ export class Room extends DurableObject<Env> {
     } catch {
       return socket.close(4000, "invalid");
     }
+    const expires = g.expires;
     try {
       act(g, who, msg);
     } catch (e) {
-      socket.send(
-        JSON.stringify({
-          error: (e as Error).message,
-          view: project(g, who),
-          ack: true,
-        }),
-      );
+      this.broadcast(g, socket, (e as Error).message);
       return;
     }
     this.update(g, socket);
+    if (g.expires !== expires) await this.ctx.storage.setAlarm(g.expires);
   }
   async alarm() {
     for (const socket of this.ctx.getWebSockets())

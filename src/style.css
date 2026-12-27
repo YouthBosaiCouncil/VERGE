@@ -657,3 +657,141 @@ section {
     transition: none !important;
   }
 }
+.course,
+.goals {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.course button,
+.aux,
+.goals button {
+  background: #192c44;
+  padding: 8px 14px;
+  border: 1px solid #567390;
+  border-radius: 7px;
+  font-size: 15px;
+  min-width: 44px;
+  flex-shrink: 0;
+}
+.course button {
+  flex: 1 0 155px;
+  flex-direction: column;
+  gap: 4px;
+}
+.course small {
+  font-size: 12px;
+}
+:is(.course, .roster, .goals) button[aria-pressed="true"] {
+  color: #ffe0cb;
+  border-color: var(--hot);
+  background: #442c23;
+}
+.aux svg {
+  width: 18px;
+}
+progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  margin: -1.65em 0 1.65em;
+  accent-color: var(--hot);
+  appearance: none;
+  border: 0;
+}
+progress::-webkit-progress-value {
+  background: var(--hot);
+}
+progress::-webkit-progress-bar {
+  background: #26374a;
+}
+details {
+  margin-top: 16px;
+  font-size: 0.9em;
+  padding: 4px 0;
+  border-top: 1px solid var(--line);
+}
+summary {
+  cursor: pointer;
+  padding: 12px 0;
+  font-weight: bold;
+}
+details .row,
+article {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+details p,
+.panel .memo {
+  font-size: 0.92em;
+  color: #c2d8e8;
+  padding: 0.55em 0;
+}
+.scene {
+  margin-right: 1em;
+  color: #ffbb8c;
+}
+.panel h3 {
+  margin-top: 1.3em;
+  font-size: 1.15em;
+}
+.controls {
+  gap: 10px;
+}
+.status {
+  flex-wrap: wrap;
+}
+.clock {
+  font-variant-numeric: tabular-nums;
+}
+.survey {
+  gap: 16px;
+  margin-top: 18px;
+}
+.option span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.panel.screen {
+  font-size: clamp(20px, min(2vw, 3vh), 36px);
+}
+@media (max-width: 700px) {
+  .status {
+    gap: 8px;
+    font-size: 13px;
+  }
+  .clock {
+    order: 3;
+    width: 100%;
+  }
+  .roster {
+    gap: 6px;
+  }
+  .controls {
+    margin-top: 14px;
+  }
+  .option {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .option small {
+    font-size: 0.78em;
+  }
+  .panel h1 {
+    font-size: 1.32em;
+  }
+  .goals button {
+    flex-grow: 1;
+  }
+  .tools .icon {
+    min-height: 44px;
+    width: 44px;
+  }
+  .row {
+    flex-wrap: wrap;
+  }
+  dialog .row {
+    flex-wrap: nowrap;
+  }
+}

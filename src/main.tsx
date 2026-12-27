@@ -21,13 +21,18 @@ import {
   PawPrint,
   ExternalLink,
   Flag,
-  RotateCcw,
+  Timer,
+  Settings2,
+  Pause,
+  Download,
+  Trophy,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { code, role, start, useRoom } from "./session";
 import type { View, Role, Phase, Option } from "./types";
 import { validCode } from "./types";
-import lesson from "./lesson.json";
+import { courses, type Course, type Action } from "./types";
+import { downloadKit } from "./kit";
 import "./style.css";
 
 function Wordmark() {
@@ -142,11 +147,15 @@ function Home() {
   const [input, change] = useState(prefill?.slice(0, 6) || "");
   const [busy, setBusy] = useState(false);
   const [error, fail] = useState("");
+  const [setup, configure] = useState<"solo" | "gm">();
+  const [course, setCourse] = useState<Course>("short");
+  const [secret, setSecret] = useState("");
+  const [pin, setPin] = useState("");
   async function launch(r: Role) {
     setBusy(true);
     fail("");
     try {
-      await start(r, input);
+      await start(r, input, course, secret, pin);
     } catch (e) {
       fail(
         e instanceof TypeError
@@ -184,7 +193,7 @@ function Home() {
           <button
             disabled={busy}
             className="action dark"
-            onClick={() => launch("gm")}
+            onClick={() => configure("gm")}
           >
             <Monitor />
             ルームを作成
@@ -193,18 +202,70 @@ function Home() {
           <button
             disabled={busy}
             className="solo"
-            onClick={() => launch("solo")}
+            onClick={() => configure("solo")}
           >
             <Play size={17} fill="currentColor" />
             ひとりで体験する
           </button>
-          {!joining && error && <p role="alert">{error}</p>}
+          {!joining && !setup && error && <p role="alert">{error}</p>}
         </div>
       </main>
       <footer>
-        <span>PROTOTYPE　/　V.0.1</span>
+        <span>EVENT　/　1.0 RC</span>
         <span>© 若者防災協議会</span>
       </footer>
+      {setup && (
+        <Modal
+          title={setup === "gm" ? "ルームを作成" : "ひとりで体験する"}
+          close={() => {
+            configure(undefined);
+            fail("");
+            setSecret("");
+          }}
+        >
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              launch(setup);
+            }}
+          >
+            <div className="course">
+              {(["short", "standard"] as const).map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  aria-pressed={course === c}
+                  onClick={() => setCourse(c)}
+                >
+                  {courses[c]}
+                  <small>
+                    {c === "short"
+                      ? "約12分 ・ 3問＋対話2題"
+                      : "約30分 ・ 9問＋対話5題"}
+                  </small>
+                </button>
+              ))}
+            </div>
+            <p>
+              地震・津波を題材にしています。つらいときは、いつでも中断できます。
+            </p>
+            <label htmlFor="secret">運営キー（教材監修中）</label>
+            <input
+              type="password"
+              id="secret"
+              autoComplete="off"
+              required
+              value={secret}
+              onChange={(e) => setSecret(e.target.value.trim())}
+            />
+            {error && <p role="alert">{error}</p>}
+            <button className="action" disabled={busy}>
+              {setup === "gm" ? "待機室を開く" : "体験を始める"}
+              <ArrowRight />
+            </button>
+          </form>
+        </Modal>
+      )}
       {joining && (
         <Modal
           title="ルームに参加"
@@ -237,8 +298,28 @@ function Home() {
               autoCapitalize="characters"
               spellCheck={false}
             />
+            <details>
+              <summary>端末を変更する場合</summary>
+              <label htmlFor="pin">進行役から受け取った再参加番号</label>
+              <input
+                id="pin"
+                value={pin}
+                maxLength={8}
+                autoComplete="off"
+                onChange={(e) =>
+                  setPin(
+                    e.target.value.replace(/[^a-f0-9]/gi, "").toUpperCase(),
+                  )
+                }
+              />
+            </details>
             {error && <p role="alert">{error}</p>}
-            <button className="action" disabled={busy || !validCode(input)}>
+            <button
+              className="action"
+              disabled={
+                busy || !validCode(input) || (!!pin && pin.length !== 8)
+              }
+            >
               参加する
               <ArrowRight />
             </button>
@@ -320,13 +401,13 @@ function Lobby({ v }: { v: View }) {
 }
 
 const next: Record<Phase, string> = {
-  lobby: "クイズを始める",
+  lobby: "ゲームを始める",
   quiz: "回答を締め切る",
   locked: "正解を公開",
-  reveal: "VERGEタイムへ",
+  reveal: "次の場面へ",
   think: "話し合いを始める",
   talk: "振り返りへ",
-  review: "結果を見る",
+  review: "次の場面へ",
   end: "ホームに戻る",
 };
 function Lesson({
@@ -342,20 +423,27 @@ function Lesson({
   const solo = role === "solo";
   const [chosen, choose] = useState<Option>();
   const quiz = ["quiz", "locked", "reveal"].includes(phase);
-  const content = quiz ? lesson.quiz : lesson.dilemma;
+  const content = v.prompt!;
+  const invalid = v.history.some((h) => h.id === content.id && h.void);
   const answerable =
     !!v.pair && (phase === "quiz" || (phase === "think" && solo));
-  const question =
-    phase === "review" ? lesson.dilemma.followup : content.question;
+  const question = phase === "review" ? v.review?.followup : content.question;
   const show = phase === "reveal";
   return (
     <>
       <div className="eyebrow">
         {quiz ? <Zap /> : <PawPrint />}
         {quiz ? "防災クイズ" : "VERGEタイム"}
-        <span>{quiz ? "01" : "02"} / 02</span>
+        <span>
+          {v.index + 1} / {v.length}
+        </span>
       </div>
-      {phase !== "review" && <p>{content.title}</p>}
+      {phase !== "review" && (
+        <p>
+          <b className="scene">{content.scene}</b>
+          {content.title}
+        </p>
+      )}
       <h1>{question}</h1>
       {phase !== "review" && (
         <div className="options">
@@ -410,13 +498,20 @@ function Lesson({
         {show && result && (
           <>
             <strong>
-              正解は {result.answer}「{lesson.quiz.options[result.answer]}」
-              {v.pair &&
+              {invalid ? (
+                "この問題は無効になりました。"
+              ) : (
+                <>
+                  正解は {result.answer}「{content.options[result.answer]}」
+                </>
+              )}
+              {!invalid &&
+                v.pair &&
                 (result.lp ? "　+1 LP" : mine ? "　+0 LP" : "　未回答")}
             </strong>
-            <p>{result.explanation}</p>
-            <a target="_blank" rel="noreferrer" href={lesson.quiz.source}>
-              消防庁「地震火災対策について」
+            {!invalid && <p>{result.explanation}</p>}
+            <a target="_blank" rel="noreferrer" href={result.source}>
+              出典　{result.publisher}
               <ExternalLink />
             </a>
           </>
@@ -440,9 +535,9 @@ function Lesson({
         )}
         {phase === "review" && (
           <>
-            <p>{lesson.dilemma.explanation}</p>
-            <a href={lesson.dilemma.source} target="_blank" rel="noreferrer">
-              環境省「ペットの災害対策」
+            <p>{v.review?.explanation}</p>
+            <a href={v.review?.source} target="_blank" rel="noreferrer">
+              参考　{v.review?.publisher}
               <ExternalLink />
             </a>
           </>
@@ -452,30 +547,124 @@ function Lesson({
   );
 }
 
+function Clock({ v }: { v: View }) {
+  const [elapsed, set] = useState(v.elapsed);
+  useEffect(() => {
+    const start = Date.now() - v.elapsed;
+    set(v.elapsed);
+    if (v.paused) return;
+    const timer = setInterval(() => set(Date.now() - start), 1000);
+    return () => clearInterval(timer);
+  }, [v]);
+  const seconds = Math.max(
+    0,
+    (v.phase === "talk" ? 120 : v.phase === "think" ? 30 : 60) -
+      Math.floor(elapsed / 1000),
+  );
+  return (
+    <span className="clock">
+      <Timer size={16} />
+      目安 {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
+    </span>
+  );
+}
+
+function Results({ v }: { v: View }) {
+  const [goal, setGoal] = useState("");
+  const valid = v.history.filter((x) => !x.void).length;
+  return (
+    <>
+      <div className="eyebrow">
+        <Flag />
+        体験終了
+      </div>
+      <h1>
+        {v.pair
+          ? "獲得ポイント　" + v.lp + " LP"
+          : v.total + " 組が参加　全" + valid + "問"}
+      </h1>
+      {v.winners && v.role !== "solo" && (
+        <div className="note">
+          <strong>
+            <Trophy />
+            最高得点　{v.best} LP
+          </strong>
+          ペア {v.winners.join("、")}
+        </div>
+      )}
+      <h3>今日から始められる備えは？</h3>
+      {v.pair ? (
+        <div className="goals">
+          {["備蓄を確認する", "連絡方法を決める", "避難先を調べる"].map((x) => (
+            <button
+              key={x}
+              aria-pressed={goal === x}
+              onClick={() => setGoal(x)}
+            >
+              {goal === x && <Check size={18} />}
+              {x}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <p>ペアで一つずつ、今日の気づきを共有しましょう。</p>
+      )}
+      <details>
+        <summary>クイズの振り返り（{valid}問）</summary>
+        {v.history
+          .filter((x) => !x.void)
+          .map((h) => (
+            <article key={h.id}>
+              <b>{h.question}</b>
+              <p>
+                正解　{h.answer}
+                {v.pair && "　／　回答　" + (h.mine ?? "未回答")}
+              </p>
+              <p>{h.explanation}</p>
+            </article>
+          ))}
+      </details>
+      {v.survey && (
+        <a className="survey" href={v.survey} target="_blank" rel="noreferrer">
+          <QRCodeSVG value={v.survey} size={120} marginSize={4} />
+          任意アンケートに回答
+          <ExternalLink />
+        </a>
+      )}
+    </>
+  );
+}
 function Game() {
   const { view: v, send, online, error, pending } = useRoom();
-  const [confirm, setConfirm] = useState(false);
+  const [confirm, ask] = useState<{ label: string; action: Action }>();
+  const [kit, setKit] = useState("");
   const ctrl = v?.role === "gm" || v?.role === "solo";
-  const phase = v?.phase;
-  const solo = v?.role === "solo";
+  const gm = v?.role === "gm",
+    phase = v?.phase,
+    solo = v?.role === "solo";
   const busy = !online || pending;
   useEffect(() => {
     window.scrollTo(0, 0);
-    setConfirm(false);
-  }, [phase]);
+    ask(undefined);
+  }, [v?.revision]);
   function advance() {
-    if (!phase) return;
-    if (phase === "end") {
+    if (!v) return;
+    if (v.phase === "end") {
       location.assign("/");
       return;
     }
-    if (phase === "quiz" && !solo && v.count < v.total && !confirm) {
-      setConfirm(true);
+    if (v.phase === "quiz" && !solo && v.count < v.total) {
+      ask({
+        label:
+          "未回答が" + (v.total - v.count) + "組あります。締め切りますか？",
+        action: { type: "advance" },
+      });
       return;
     }
-    setConfirm(false);
-    send({ type: "advance", phase });
+    send({ type: "advance" });
   }
+  const running = phase !== "end" && phase !== "lobby";
+  const finishedCard = phase === "review" || phase === "reveal";
   return (
     <div className="app game">
       <Header />
@@ -492,59 +681,46 @@ function Game() {
                 <Radio size={17} />
                 {solo
                   ? "ひとりで体験"
-                  : v.role === "gm"
+                  : gm
                     ? "進行役"
                     : v.role === "screen"
                       ? "会場スクリーン"
-                      : "ペア " + v.pair}
+                      : "ペア " + v.pair}{" "}
+                ・ {courses[v.course]}
               </span>
+              {running && ["quiz", "think", "talk"].includes(v.phase) && (
+                <Clock v={v} />
+              )}
               <span>
                 {v.pair ? (
                   <>
                     <Heart size={17} fill="currentColor" />
-                    {v.result?.lp || 0} LP
+                    {v.lp} LP
                   </>
                 ) : (
                   <>
                     <UsersRound size={18} />
-                    {phase === "lobby"
-                      ? v.total + " 組が参加中"
-                      : v.count + " / " + v.total + " 組が回答"}
+                    {["quiz", "locked", "reveal"].includes(v.phase)
+                      ? v.count + " / " + v.total + " 組が回答"
+                      : v.total + " 組が参加中"}
                   </>
                 )}
               </span>
             </div>
-            <section key={phase === "talk" ? "think" : phase}>
+            {running && (
+              <progress
+                aria-label="進み具合"
+                value={v.index + 1}
+                max={v.length}
+              />
+            )}
+            <section key={v.index + "-" + (phase === "talk" ? "think" : phase)}>
               {phase === "lobby" ? (
                 <Lobby v={v} />
               ) : phase === "end" ? (
-                <>
-                  <div className="eyebrow">
-                    <Flag />
-                    体験終了
-                  </div>
-                  <h1>
-                    {v.pair
-                      ? "獲得ポイント　" + v.result?.lp + " LP"
-                      : v.total +
-                        " 組が参加、" +
-                        v.result?.scores[v.result.answer] +
-                        " 組が正解"}
-                  </h1>
-                  <p>今日から始められる備えを、一つ決めてみましょう。</p>
-                  <div className="note">
-                    防災クイズ　
-                    {v.pair
-                      ? v.result?.lp
-                        ? "正解！"
-                        : v.mine
-                          ? "不正解"
-                          : "未回答"
-                      : "正解は A「ある」"}
-                    <br />
-                    VERGEタイム　答えに正解はありません。
-                  </div>
-                </>
+                <Results v={v} />
+              ) : v.paused ? (
+                <h1>一時停止中</h1>
               ) : (
                 <Lesson
                   v={v}
@@ -553,61 +729,193 @@ function Game() {
                 />
               )}
             </section>
-            {v.roster && ["lobby", "quiz", "locked"].includes(v.phase) && (
-              <div className="roster">
-                {v.roster.map((p) => (
-                  <span key={p.num}>
-                    ペア {p.num}
-                    {p.answered && <Check size={16} />}
-                  </span>
-                ))}
-              </div>
+            {gm && v.note && !v.paused && (
+              <p className="memo">進行メモ　{v.note}</p>
             )}
             {online && error && <p role="alert">{error}</p>}
             <div className="controls">
-              {ctrl || phase === "end" ? (
+              {ctrl && running && (
                 <button
-                  className="action"
-                  onClick={advance}
-                  disabled={
-                    busy || !v.total || (solo && phase === "quiz" && !v.mine)
+                  className="aux"
+                  disabled={busy}
+                  onClick={() => send({ type: "pause" })}
+                >
+                  {v.paused ? <Play /> : <Pause />}
+                  {v.paused ? "再開" : "一時停止"}
+                </button>
+              )}
+              {ctrl && running && !finishedCard && !v.paused && (
+                <button
+                  className="aux"
+                  disabled={busy}
+                  onClick={() =>
+                    ask({
+                      label: "この設問を飛ばしますか？",
+                      action: { type: "skip" },
+                    })
                   }
                 >
-                  {phase === "end" && <House />}
-                  {pending
-                    ? "送信中…"
-                    : solo && phase === "quiz"
-                      ? "答え合わせ"
-                      : solo && phase === "think"
-                        ? "理由を考える"
-                        : next[v.phase]}
-                  <ArrowRight />
+                  スキップ
                 </button>
+              )}
+              {ctrl || phase === "end" ? (
+                !v.paused && (
+                  <button
+                    className="action"
+                    onClick={advance}
+                    disabled={
+                      phase !== "end" &&
+                      (busy ||
+                        !v.total ||
+                        (solo && phase === "quiz" && !v.mine))
+                    }
+                  >
+                    {phase === "end" && <House />}
+                    {pending
+                      ? "送信中…"
+                      : solo && phase === "quiz"
+                        ? "答え合わせ"
+                        : solo && phase === "think"
+                          ? "理由を考える"
+                          : finishedCard && v.index === v.length - 1
+                            ? "結果を見る"
+                            : next[v.phase]}
+                    <ArrowRight />
+                  </button>
+                )
               ) : (
                 <span>
                   {pending ? "送信中…" : "進行役の操作で次に進みます"}
                 </span>
               )}
-              {solo && phase === "end" && (
-                <button
-                  className="solo"
-                  onClick={() =>
-                    start("solo").catch(() => location.assign("/"))
-                  }
-                >
-                  <RotateCcw size={18} />
-                  もう一度遊ぶ
-                </button>
-              )}
             </div>
+            {gm && v.roster && phase !== "end" && (
+              <>
+                <div className="roster">
+                  {v.roster.map((p) => (
+                    <span key={p.num}>
+                      ペア {p.num}　
+                      {p.paper ? "紙" : p.online ? "接続中" : "未接続"}
+                      {p.answered && <Check size={16} />}
+                      {p.paper &&
+                        phase === "quiz" &&
+                        (["A", "B"] as const).map((value) => (
+                          <button
+                            className="aux"
+                            disabled={busy || v.paused}
+                            key={value}
+                            aria-pressed={p.vote === value}
+                            onClick={() =>
+                              send({ type: "vote", value, paper: p.num })
+                            }
+                          >
+                            {value}
+                          </button>
+                        ))}
+                    </span>
+                  ))}
+                </div>
+                <details>
+                  <summary>
+                    <Settings2 size={18} /> 進行管理・予備教材
+                  </summary>
+                  <div className="links">
+                    {phase === "lobby" && (
+                      <button
+                        disabled={busy}
+                        onClick={() => send({ type: "paper" })}
+                      >
+                        紙で参加するペアを追加
+                      </button>
+                    )}
+                    <button
+                      disabled={busy}
+                      onClick={() =>
+                        downloadKit()
+                          .then(() =>
+                            setKit(
+                              "保存したHTMLを開くと、通信なしで進行できます。",
+                            ),
+                          )
+                          .catch(() =>
+                            setKit("保存に失敗しました。再度お試しください。"),
+                          )
+                      }
+                    >
+                      <Download />
+                      紙進行用の台本を保存
+                    </button>
+                    <button
+                      disabled={busy}
+                      onClick={() =>
+                        ask({
+                          label: "ここでゲームを終了しますか？",
+                          action: { type: "end" },
+                        })
+                      }
+                    >
+                      途中終了
+                    </button>
+                  </div>
+                  <p>{kit}</p>
+                  <p>
+                    端末交代時のみ再参加番号を発行します。新端末でルームコードと番号を入力すると旧端末の権限が失効します。
+                  </p>
+                  {v.roster
+                    .filter((p) => !p.paper)
+                    .map((p) => (
+                      <div key={p.num} className="row">
+                        <span>
+                          ペア {p.num}　{p.lp} LP
+                        </span>
+                        <button
+                          disabled={busy}
+                          onClick={() =>
+                            send({ type: "transfer", pair: p.num })
+                          }
+                        >
+                          {p.pin
+                            ? "再参加番号 " + p.pin + "（5分間）"
+                            : "再参加番号を発行"}
+                        </button>
+                      </div>
+                    ))}
+                  {v.history.map((h) => (
+                    <div className="row" key={h.id}>
+                      <span>{h.question}</span>
+                      <button
+                        className="aux"
+                        disabled={busy || h.void}
+                        onClick={() =>
+                          ask({
+                            label:
+                              "この問題を無効にして全組の得点を再計算しますか？",
+                            action: { type: "void", id: h.id },
+                          })
+                        }
+                      >
+                        {h.void ? "無効" : "無効化"}
+                      </button>
+                    </div>
+                  ))}
+                  <p>教材版　{v.edition}</p>
+                </details>
+              </>
+            )}
           </>
         )}
       </main>
       {confirm && v && (
-        <Modal title="回答を締め切りますか？" close={() => setConfirm(false)}>
-          <p>未回答のペアが {v.total - v.count} 組あります。</p>
-          <button className="action" onClick={advance}>
-            締め切る
+        <Modal title={confirm.label} close={() => ask(undefined)}>
+          <button
+            className="action"
+            disabled={busy}
+            onClick={() => {
+              send(confirm.action);
+              ask(undefined);
+            }}
+          >
+            実行する
           </button>
         </Modal>
       )}

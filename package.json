@@ -1,6 +1,6 @@
 {
   "name": "verge",
-  "version": "0.1.0",
+  "version": "1.0.0-rc.1",
   "description": "若者防災協議会の制作した防災教育ゲーム「VERGE」のデジタル化を行ったプロジェクト",
   "directories": {
     "doc": "docs"
@@ -32,6 +32,7 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2",
-    "wrangler": "^4.177.0"
+    "wrangler": "^4.177.0",
+    "ws": "^8.23.4"
   }
 }
