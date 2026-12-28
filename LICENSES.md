@@ -7,8 +7,8 @@ VERGE はソフトウェア、教育コンテンツ、ブランド表示を区�
 | 対象 | パス・内容 | 方針・条件 |
 | --- | --- | --- |
 | ソフトウェア | `src/`、`worker/*.ts`、`tests/`、設定ファイル、`index.html` 等の実装および技術文書 | [Apache-2.0](LICENSE)。第三者コードは各自の条件に従う |
-| 防災教材 | `worker/lessons.json` の設問、選択肢、状況描写、解説、進行メモ等、およびそれらを再録した配布教材 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) を権利確認済みの教材に採用する方針。現行版の適用状況は [教材ライセンス](worker/LESSONS-LICENSE.md) に記録 |
-| ブランド | VERGE の名称・識別表示、若者防災協議会の名称・ロゴ、`public/mark.svg` | [ブランド利用方針](BRAND.md)。ソフトウェアや教材のライセンスは、公式性・提携・推奨を表示する権限を与えない |
+| 防災教材 | `worker/lessons.json` の設問、選択肢、状況描写、解説、進行メモ等、およびそれらを再録した配布教材 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。現行 2026.12-r1 は適用済み。対象と除外は [教材ライセンス](worker/LESSONS-LICENSE.md) を参照 |
+| ブランド | VERGE の名称・識別表示、若者防災協議会の名称・ロゴ、`public/mark.svg`、`src/main.tsx` のワードマーク（ブランド表示部分） | [ブランド利用方針](BRAND.md)。ソフトウェアや教材のライセンスは、公式性・提携・推奨を表示する権限を与えない |
 | その他の画像等 | `public/town.webp`、将来追加する素材 | [素材別の権利情報](public/ASSET-LICENSES.md) を参照。第三者素材は個別の条件に従う |
 
 運営ガイドその他の技術文書は原則として Apache-2.0 です。教材の再録部分、第三者の著作物、ブランド表示には各対象の条件があります。同じファイルに複数の種類の内容を含む場合も、該当部分について個別の条件を確認してください。教材をソフトウェアに組み込むだけでそのソフトウェア全体に CC ライセンスが及ぶわけではありません。
@@ -23,7 +23,7 @@ VERGE はソフトウェア、教育コンテンツ、ブランド表示を区�
 
 - ソフトウェアの配布時には LICENSE と NOTICE を同梱し、第三者の必要な告知を保持する。`public/licenses/` の配布用コピーをルートの原本と一致させる。
 - 教材・画像・ロゴを追加または変更する前に、作成者、出典、利用許諾、許諾対象を確認し、個別の権利情報を更新する。
-- 新しい教材版を CC BY-SA 4.0 で提供する際は、権限を確認した範囲・版・確認日を [教材ライセンス](worker/LESSONS-LICENSE.md) に明記し、配布用教材の表示にも反映する。
+- 新しい教材版を CC BY-SA 4.0 で提供する際は、権限を確認した範囲・版・確認日を [教材ライセンス](worker/LESSONS-LICENSE.md) に明記し、配布用教材の表示（`public/licenses/VERGE-educational-content.txt`、`src/kit.ts`）と `rights` フィールドにも反映する。
 - 教材の防災監修と著作権等の確認は別の手続きとする。どちらの確認も、他方の承認を意味しない。
 
 Questions / licensing inquiries: [VERGE GitHub repository](https://github.com/YouthBosaiCouncil/VERGE).

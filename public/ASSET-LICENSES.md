@@ -9,5 +9,6 @@
 
 - [リポジトリのライセンス適用範囲](https://github.com/YouthBosaiCouncil/VERGE/blob/main/LICENSES.md)
 - [ブランド利用方針](https://github.com/YouthBosaiCouncil/VERGE/blob/main/BRAND.md)
+- [配布用教材ライセンス表示](licenses/VERGE-educational-content.txt)（CC BY-SA 4.0、2026.12-r1）
 - [教材の権利情報](https://github.com/YouthBosaiCouncil/VERGE/blob/main/worker/LESSONS-LICENSE.md)
 - ソフトウェア用 [Apache-2.0](licenses/Apache-2.0.txt) / [NOTICE](licenses/NOTICE.txt)

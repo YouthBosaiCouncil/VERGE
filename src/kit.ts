@@ -28,6 +28,28 @@ export async function downloadKit() {
     "body{font:18px/1.7 sans-serif;margin:auto;padding:2em;max-width:50em}section{border-top:2px solid;padding:1em 0;break-inside:avoid}summary{cursor:pointer} @media print{details>*{display:block}section{break-before:page}}",
   );
   add(doc.body, "h1", "VERGE　紙進行用台本");
+  // Do not infer a license for future or unverified lesson editions.
+  if (edition === "2026.12-r1") {
+    add(
+      doc.body,
+      "p",
+      "VERGE 防災教育教材 2026.12-r1 — 若者防災協議会（公開元）。再録した教材は CC BY-SA 4.0（出典元の著作物・第三者素材・ブランド・ソフトウェアを除く）。",
+    );
+    const licenseLink = add(
+      doc.body,
+      "a",
+      "CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0/",
+    );
+    licenseLink.setAttribute(
+      "href",
+      "https://creativecommons.org/licenses/by-sa/4.0/",
+    );
+    add(
+      doc.body,
+      "p",
+      "再配布・翻案時はクレジット、ライセンスへのリンク、変更表示を保持し、翻案の共有時は継承条件に従ってください。",
+    );
+  }
   const rightsLink = add(
     doc.body,
     "a",

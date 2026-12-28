@@ -51,7 +51,7 @@ VERGE のソフトウェアは [Apache License 2.0](LICENSE) を維持します�
 | 対象 | ライセンス・利用条件 |
 | --- | --- |
 | ソフトウェア | [Apache-2.0](LICENSE) ／ [NOTICE](NOTICE) |
-| 防災教材 | 権利確認済みの版に CC BY-SA 4.0 を適用する方針。現行版の適用状況は [教材ライセンス](worker/LESSONS-LICENSE.md) を参照 |
+| 防災教材 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)（現行版 2026.12-r1）。詳細は [教材ライセンス](worker/LESSONS-LICENSE.md) を参照 |
 | ブランド | [ブランド利用方針](BRAND.md) |
 | アイコン・背景画像等 | [素材別の権利情報](public/ASSET-LICENSES.md) |
 
