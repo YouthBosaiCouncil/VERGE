@@ -23,6 +23,26 @@ const fit = async (p: Page) =>
   expect(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   ).toBe(true);
+test("license notices are discoverable and available at 320px", async ({
+  page,
+  request,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/");
+  await fit(page);
+  const link = page.getByRole("link", { name: "ライセンス", exact: true });
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute(
+    "href",
+    "/licenses/VERGE-educational-content.txt",
+  );
+  const notice = await request.get("/licenses/VERGE-educational-content.txt");
+  expect(notice.ok()).toBe(true);
+  expect(await notice.text()).toContain("CC BY-SA 4.0");
+  const software = await request.get("/licenses/Apache-2.0.txt");
+  expect(software.ok()).toBe(true);
+  expect(await software.text()).toContain("Apache License");
+});
 test("solo full 14 scenes at 320px", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await launch(page, true);
@@ -169,6 +189,11 @@ test("event controls • paper, transfer, export and invalidation", async ({
   const kit = readFileSync(await (await event).path(), "utf8");
   expect(kit.includes(pin) || kit.includes(secret)).toBe(false);
   expect(kit).toContain("通電火災");
+  expect(kit).toContain("worker/LESSONS-LICENSE.md");
+  expect(kit).toContain("教材のライセンス・権利情報");
+  expect(kit).toContain("CC BY-SA 4.0");
+  expect(kit).toContain("https://creativecommons.org/licenses/by-sa/4.0/");
+  expect(kit).toContain("若者防災協議会（公開元）");
   await click(gm, "ゲームを始める");
   await click(gm, "スキップ");
   await click(gm, "実行する");

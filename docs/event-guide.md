@@ -27,3 +27,7 @@
 - 首都圏の帰宅困難者数は[防災白書](https://www.bousai.go.jp/kaigirep/hakusho/r04/honbun/0b_3s_03_00.html)に合わせました。余震時の選択肢は[消防庁の地震防災マニュアル](https://www.fdma.go.jp/relocation/bousai_manual/occ/occurrence210.html)に合わせて調整しました。
 - 家族・子どもの場面は危険な場所に戻る行動を促さずに対話できるようにしました。[気象庁の津波解説](https://www.jma.go.jp/jma/kishou/know/faq/faq26.html)を参照しています。愛犬の場面は試作版の避難先選択を維持しました。
 - 避難所の開設期間の設問を[指定避難所と指定緊急避難場所の違い](https://www.bousai.go.jp/taisaku/hinanbasyo.html)に変更しました。その他の出典は教材ごとに記載しています。これらの照合と主催者・防災監修者による承認は別の工程です。
+
+## 教材・ブランドの権利情報
+
+現行教材（2026.12-r1）は CC BY-SA 4.0 です。台本や設問を配布・再利用する際は、教材版ごとの [教材ライセンス](../worker/LESSONS-LICENSE.md) と [ブランド利用方針](../BRAND.md) を参照してください。監修済みであることと、第三者への再許諾が可能であることは別です。既存の適法な許諾は維持されます。

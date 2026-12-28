@@ -1,0 +1,21 @@
+VERGE 防災教育教材 2026.12-r1
+公開元: 若者防災協議会 (YouthBosaiCouncil)
+ライセンス: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+https://creativecommons.org/licenses/by-sa/4.0/
+正式な条文: https://creativecommons.org/licenses/by-sa/4.0/legalcode.en
+教材の再許諾権限確認: 2026-12-28
+
+対象: worker/lessons.json の再許諾権限を有する教育コンテンツとその再録部分。
+適切なクレジット、ライセンスへのリンク、変更表示を保持してください。
+改変した教材を共有する際は同一またはライセンス条文で認められる互換ライセンスを適用してください。
+第三者素材、出典元の著作物、ブランド表示、ソフトウェア本体は対象外です。
+各設問の出典・クレジットを尊重してください。
+教材の防災監修は別工程です。既に適法に付与された許諾は維持されます。
+
+教材の権利情報:
+https://github.com/YouthBosaiCouncil/VERGE/blob/main/worker/LESSONS-LICENSE.md
+ソフトウェア: Apache-2.0（同じディレクトリの Apache-2.0.txt / NOTICE.txt）
+ブランド利用方針:
+https://github.com/YouthBosaiCouncil/VERGE/blob/main/BRAND.md
+全体の適用範囲:
+https://github.com/YouthBosaiCouncil/VERGE/blob/main/LICENSES.md

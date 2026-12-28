@@ -212,7 +212,16 @@ function Home() {
       </main>
       <footer>
         <span>EVENT　/　1.0 RC</span>
-        <span>© 若者防災協議会</span>
+        <span>
+          © 若者防災協議会{" "}
+          <a
+            href="/licenses/VERGE-educational-content.txt"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            ライセンス
+          </a>
+        </span>
       </footer>
       {setup && (
         <Modal
