@@ -169,6 +169,8 @@ test("event controls • paper, transfer, export and invalidation", async ({
   const kit = readFileSync(await (await event).path(), "utf8");
   expect(kit.includes(pin) || kit.includes(secret)).toBe(false);
   expect(kit).toContain("通電火災");
+  expect(kit).toContain("worker/LESSONS-LICENSE.md");
+  expect(kit).toContain("教材のライセンス・権利情報");
   await click(gm, "ゲームを始める");
   await click(gm, "スキップ");
   await click(gm, "実行する");

@@ -43,3 +43,16 @@ React、TypeScript、Vite、Cloudflare Workers、WebSocket、SQLite版Durable Ob
 監修前のビルドはレビュー用です。Cloudflareの運営キーは Worker Secret の GM_KEY に登録し、環境ごとに分けます。公開運用の前に教材と運用の承認を記録し、承認された版に限って教材の status を approved に変更し、MODE を review から production に変更します。未監修の状態では production モードの新規作成を拒否します。アンケートは主催者が確認した HTTPS の SURVEY_URL を設定した場合だけ表示します。
 
 原作のスライド・動画・音声は配信しません。背景は本プロジェクト用に生成したイラストです。
+
+## ライセンス・権利情報
+
+VERGE のソフトウェアは [Apache License 2.0](LICENSE) を維持します。教材とブランドはソフトウェアとは分けて管理します。
+
+| 対象 | ライセンス・利用条件 |
+| --- | --- |
+| ソフトウェア | [Apache-2.0](LICENSE) ／ [NOTICE](NOTICE) |
+| 防災教材 | 権利確認済みの版に CC BY-SA 4.0 を適用する方針。現行版の適用状況は [教材ライセンス](worker/LESSONS-LICENSE.md) を参照 |
+| ブランド | [ブランド利用方針](BRAND.md) |
+| アイコン・背景画像等 | [素材別の権利情報](public/ASSET-LICENSES.md) |
+
+詳細は [ライセンスと適用範囲](LICENSES.md) を参照してください。既に適法に付与されたライセンスは維持します。教材の防災監修と再許諾権限の確認は別の手続きです。

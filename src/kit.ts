@@ -28,6 +28,20 @@ export async function downloadKit() {
     "body{font:18px/1.7 sans-serif;margin:auto;padding:2em;max-width:50em}section{border-top:2px solid;padding:1em 0;break-inside:avoid}summary{cursor:pointer} @media print{details>*{display:block}section{break-before:page}}",
   );
   add(doc.body, "h1", "VERGE　紙進行用台本");
+  const rightsLink = add(
+    doc.body,
+    "a",
+    "教材のライセンス・権利情報（教材版の適用状況を確認）",
+  );
+  rightsLink.setAttribute(
+    "href",
+    "https://github.com/YouthBosaiCouncil/VERGE/blob/main/worker/LESSONS-LICENSE.md",
+  );
+  add(
+    doc.body,
+    "p",
+    "教材の防災監修と権利確認は別工程です。この権利情報の表示は監修・推奨を示すものではありません。",
+  );
   add(
     doc.body,
     "p",
